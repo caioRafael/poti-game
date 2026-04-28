@@ -2,7 +2,7 @@
 
 ## Configurar ambiente para a renderização de um game com typescript e electron
 
-- [ ] - configurar o electron
-- [ ] - ajustar o typescript
-- [ ] - configurar o fast-reload
+- [x] - configurar o electron
+- [x] - ajustar o typescript
+- [x] - configurar o fast-reload
 - [ ] - criar funções iniciais do game
