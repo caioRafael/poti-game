@@ -1,78 +1,53 @@
-import { Game } from "./engine/Game";
-import { Loop } from "./engine/Loop";
-import type { CanvasRenderer } from "./rendering/CanvasRenderer";
-import { RenderSystem } from "./systems/RenderSystem";
+import { Player } from "./personages/player";
 
 export class App {
-    private game: Game;
-    private renderer: CanvasRenderer;
+    private canvas: HTMLCanvasElement;
 
-    constructor(renderer: CanvasRenderer) {
-        this.renderer = renderer;
-        this.setupCanvas();
-        const loop = new Loop();
-        this.game = new Game(loop);
-
-        const renderSystem = new RenderSystem(this.renderer);
-        this.game.addSystem(renderSystem);
-    }
-
-
-    private setupCanvas(): void{
-        const canvas = this.renderer.getCanvas();
-        const resizeCanvas = () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            this.drawScene();
+    constructor () {
+        const canvas = document.getElementById('game') as HTMLCanvasElement;
+        if(!canvas){
+            throw new Error('Canvas not found');
         }
-
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
+        this.canvas = canvas;
     }
 
     start(): void{
-        console.log('Game started');
-        this.drawScene();
-    }
+        const windowWidth = window.innerWidth;
+        const windowHeight = window.innerHeight;
+        this.canvas.width = windowWidth;
+        this.canvas.height = windowHeight;
 
-    private drawScene(): void {
-        const canvas = this.renderer.getCanvas();
-        this.renderer.drawRect({
-            x: 0,
-            y: 0,
-            width: canvas.width,
-            height: canvas.height,
-            color: 'black',
-        });
+        const context = this.canvas.getContext('2d');
+        if(!context){
+            throw new Error('Failed to get canvas context');
+        }
 
-        this.renderer.drawText({
-            text: 'Poti Game',
-            x: 10,
-            y: 20,
-            font: '16px Arial',
+        context.fillStyle = '#1e1e1e';
+        context.fillRect(0, 0, windowWidth, windowHeight);
+
+        context.font = '16px Arial';
+        context.fillStyle = 'orange';
+        context.fillText('Poti Game', 10, 20);
+
+        context.font = '16px Arial';
+        context.fillStyle = 'white';
+        context.fillText('Press SPACE to start', 10, 40);
+
+        const player = new Player(context, {
+            x: windowWidth / 2 - 20,
+            y: windowHeight / 2 - 20,
+            width: 40,
+            height: 40,
             color: 'orange',
-            horizontalAlign: 'left',
-            verticalAlign: 'top',
         });
 
+        const enemy = new Player(context, {
+            x: windowWidth / 3 + 20,
+            y: windowHeight / 3 + 20,
+            width: 40,
+            height: 40,
+            color: 'red',
+        });
 
-        this.renderer.drawText({
-            text: "Your game engine with Typescript and Electron",
-            x: canvas.width / 2,
-            y: canvas.height / 2,
-            font: '32px Arial',
-            color: 'white',
-            horizontalAlign: 'center',
-            verticalAlign: 'middle',
-        })
-        this.renderer.drawText({
-            text: "Press SPACE to start",
-            x: canvas.width / 2,
-            y: canvas.height / 2 + 32,
-            font: '16px Arial',
-            color: 'white',
-            horizontalAlign: 'center',
-            verticalAlign: 'middle',
-        })
     }
 }

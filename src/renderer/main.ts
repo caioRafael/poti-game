@@ -1,5 +1,4 @@
 import { App } from "./App";
-import { CanvasRenderer } from "./rendering/CanvasRenderer";
 
 window.addEventListener('DOMContentLoaded', () => {
 
@@ -9,8 +8,7 @@ window.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    const renderer = new CanvasRenderer(game);
-    const app = new App(renderer);
+    const app = new App();
 
     app.start();
 })
