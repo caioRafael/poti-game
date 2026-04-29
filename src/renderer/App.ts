@@ -1,3 +1,4 @@
+import { revertIfOverlapsSolid } from "./collision";
 import { Player } from "./personages/player";
 
 export class App {
@@ -22,17 +23,6 @@ export class App {
             throw new Error('Failed to get canvas context');
         }
 
-        context.fillStyle = '#1e1e1e';
-        context.fillRect(0, 0, windowWidth, windowHeight);
-
-        context.font = '16px Arial';
-        context.fillStyle = 'orange';
-        context.fillText('Poti Game', 10, 20);
-
-        context.font = '16px Arial';
-        context.fillStyle = 'white';
-        context.fillText('Press SPACE to start', 10, 40);
-
         const player = new Player(context, {
             x: windowWidth / 2 - 20,
             y: windowHeight / 2 - 20,
@@ -49,5 +39,54 @@ export class App {
             color: 'red',
         });
 
+        const render = (): void => {
+            context.fillStyle = '#1e1e1e';
+            context.fillRect(0, 0, windowWidth, windowHeight);
+
+            context.font = '16px Arial';
+            context.fillStyle = 'orange';
+            context.fillText('Poti Game', 10, 20);
+
+            context.fillStyle = 'white';
+            context.fillText('Setas para mover', 10, 40);
+
+            enemy.draw();
+            player.draw();
+        };
+
+        const loop = (): void => {
+            render();
+            requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+
+        this.canvas.addEventListener('click', (event) => {
+            console.log('Click on: x:', event.clientX, 'y:', event.clientY);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+                event.preventDefault();
+            }
+            const solid = enemy.getCollisionBox();
+            const tryMove = (move: () => void): void => {
+                const before = player.getPosition();
+                move();
+                revertIfOverlapsSolid(player, solid, before);
+            };
+
+            if(event.key === 'ArrowRight'){
+                tryMove(() => player.moveRight());
+            }
+            if(event.key === 'ArrowLeft'){
+                tryMove(() => player.moveLeft());
+            }
+            if(event.key === 'ArrowUp'){
+                tryMove(() => player.moveUp());
+            }
+            if(event.key === 'ArrowDown'){
+                tryMove(() => player.moveDown());
+            }
+        });
     }
 }
